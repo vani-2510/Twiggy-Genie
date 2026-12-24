@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Twiggy Genie</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Twiggy home">
+        <span class="brand-mark">♨</span>
+        <span>TWIGGY</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a class="active" href="/">⌂ <span>Home</span></a>
+        <button id="orders-button" type="button">▦ <span>Orders</span></button>
+        <button id="profile-button" type="button">♙ <span>Profile</span></button>
+      </nav>
+      <div class="account">
+        <span id="account-label">Guest</span>
+        <button id="sign-in-button" type="button">Sign in</button>
+        <button id="sign-up-button" type="button">Sign up</button>
+        <button id="sign-out-button" type="button" hidden>Sign out</button>
+        <span id="location-label" class="location" hidden></span>
+      </div>
+    </header>
+
+    <main>
+      <section class="home-grid">
+        <div class="hero">
+          <span class="hero-kicker">AI-POWERED FOOD DELIVERY</span>
+          <h1>Genie<br />Your AI Food<br />Ordering Assistant</h1>
+          <p>Just tell us what you want in plain language. We’ll find safe, tasty matches, apply your preferences, and place the order safely.</p>
+          <div class="benefits">
+            <span>⚡ Smart search</span>
+            <span>✓ Safe & personalized</span>
+            <span>◷ On-time delivery</span>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <span class="robot">🤖</span>
+            <span class="cloche">♨</span>
+            <span class="spark spark-one">✦</span>
+            <span class="spark spark-two">✦</span>
+          </div>
+        </div>
+
+        <div class="chat-column">
+          <section class="chat-card" aria-label="Chat with Genie">
+            <div class="chat-heading">
+              <div>
+                <h2>Chat with Genie</h2>
+                <p>Your smart food ordering assistant</p>
+              </div>
+              <span class="online"><i></i> Online</span>
+            </div>
+            <div id="messages" class="messages">
+              <article class="assistant">
+                Hi! Tell me what you want to eat, and I’ll find a safe match.
+              </article>
+            </div>
+            <div id="recommendations" class="recommendations" hidden></div>
+            <form id="chat-form">
+              <input id="chat-input" placeholder="Ask anything..." autocomplete="off" />
+              <button type="submit" aria-label="Send message">➤</button>
+            </form>
+            <div class="quick-prompts">
+              <button type="button" data-prompt="Make it two">Make it two</button>
+              <button type="button" data-prompt="Show cheaper options">Show cheaper options</button>
+              <button type="button" data-prompt="Track my order">Track my order</button>
+            </div>
+          </section>
+          <section class="chat-cart">
+            <h2>Live cart</h2>
+            <div id="cart" class="cart">Your cart is empty.</div>
+          </section>
+        </div>
+      </section>
+
+      <section id="popular" class="content-section">
+        <div class="section-heading">
+          <h2>Popular cuisines</h2>
+          <button type="button" data-prompt="Show me popular cuisines">Explore all →</button>
+        </div>
+        <div class="cuisine-grid">
+          <button type="button" data-prompt="Find South Indian food"><span>🥘</span><strong>South Indian</strong></button>
+          <button type="button" data-prompt="Find North Indian food"><span>🍛</span><strong>North Indian</strong></button>
+          <button type="button" data-prompt="Find Chinese food"><span>🍜</span><strong>Chinese</strong></button>
+          <button type="button" data-prompt="Find Italian food"><span>🍕</span><strong>Italian</strong></button>
+          <button type="button" data-prompt="Find fast food"><span>🍔</span><strong>Fast Food</strong></button>
+          <button type="button" data-prompt="Find healthy food"><span>🥗</span><strong>Healthy</strong></button>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <div class="section-heading">
+          <h2>Top rated restaurants</h2>
+          <button type="button" data-prompt="Show top rated restaurants">Explore all →</button>
+        </div>
+        <div class="restaurant-grid">
+          <button type="button" data-prompt="Show me dishes from Meghana Foods">
+            <span class="restaurant-image dosa">🥞</span>
+            <span class="rating">★ 4.6</span>
+            <strong>Meghana Foods</strong>
+            <small>South Indian · 30 min</small>
+            <em>₹250 for two</em>
+          </button>
+          <button type="button" data-prompt="Show me dishes from Paradise Biryani">
+            <span class="restaurant-image biryani">🍚</span>
+            <span class="rating">★ 4.5</span>
+            <strong>Paradise Biryani</strong>
+            <small>Biryani · 35 min</small>
+            <em>₹300 for two</em>
+          </button>
+          <button type="button" data-prompt="Show me dishes from Oven Story Pizza">
+            <span class="restaurant-image pizza">🍕</span>
+            <span class="rating">★ 4.4</span>
+            <strong>Oven Story Pizza</strong>
+            <small>Pizza · 25 min</small>
+            <em>₹400 for two</em>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <dialog id="orders-dialog">
+      <div class="orders-panel">
+        <button id="orders-close" class="orders-close" type="button" aria-label="Close">×</button>
+        <h2>Your orders</h2>
+        <div id="orders-content" class="orders-content">
+          <div class="orders-empty">
+            <span>▦</span>
+            <h3>No orders yet</h3>
+            <p>Your placed orders will appear here.</p>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="account-dialog">
+      <div id="account-panel" class="account-panel">
+        <button id="account-close" class="account-close" type="button" aria-label="Close">×</button>
+        <div>
+          <h2>Preferences</h2>
+          <div id="preferences" class="preferences">Your preferences appear after sign-in.</div>
+        </div>
+        <div>
+          <h2>Active order</h2>
+          <div id="active-order" class="active-order" hidden></div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="auth-dialog">
+      <form id="auth-form" method="dialog" autocomplete="off">
+        <button id="auth-close" class="close" type="button" aria-label="Close">×</button>
+        <h2 id="auth-title">Sign in</h2>
+        <p id="auth-description">Use your Twiggy account to keep your cart and orders.</p>
+        <label>Email<input id="auth-email" type="email" required autocomplete="off" /></label>
+        <label>Password
+          <span class="password-field">
+            <input id="auth-password" type="password" required minlength="6" autocomplete="off" />
+            <button id="password-toggle" type="button" aria-label="Show password">👁</button>
+          </span>
+        </label>
+        <div id="signup-fields" hidden>
+          <label>Name<input id="auth-name" autocomplete="off" /></label>
+          <label>Diet
+            <select id="auth-diet">
+              <option value="" selected disabled>Choose your diet</option>
+              <option value="veg">Vegetarian</option>
+              <option value="jain">Jain</option>
+              <option value="nonveg">Non-vegetarian</option>
+            </select>
+          </label>
+          <label>Location<input id="auth-location" autocomplete="off" /></label>
+          <label>Delivery address<input id="auth-address" required autocomplete="off" /></label>
+          <label>Allergens (comma separated)<input id="auth-allergens" placeholder="peanut, dairy" /></label>
+          <label>Default budget (₹)<input id="auth-budget" type="number" min="100" placeholder="Enter your budget" /></label>
+        </div>
+        <p id="auth-error" class="error" role="alert"></p>
+        <button id="auth-submit" type="submit">Sign in</button>
+        <button id="auth-switch" class="auth-switch" type="button">Create account</button>
+      </form>
+    </dialog>
+
+    <dialog id="preview-dialog">
+      <div id="preview-content" class="preview-content">
+        <button id="preview-close" class="close" type="button" aria-label="Close">×</button>
+        <h2>Review your order</h2>
+        <div id="preview-details"></div>
+        <div class="preview-actions">
+          <button id="cancel-preview" type="button">Cancel</button>
+          <button id="confirm-preview" type="button">Confirm Order</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="payment-dialog">
+      <form id="payment-form" class="payment-content">
+        <button id="payment-close" class="close" type="button" aria-label="Close">×</button>
+        <h2>Choose payment method</h2>
+        <p>Select how you want to pay for this order.</p>
+        <div class="payment-options">
+          <label>
+            <input type="radio" name="payment-method" value="cash_on_delivery" checked />
+            <span><strong>Cash on Delivery</strong><small>Pay when your order arrives</small></span>
+          </label>
+          <label>
+            <input type="radio" name="payment-method" value="upi" />
+            <span><strong>UPI</strong><small>Pay using your preferred UPI app</small></span>
+          </label>
+          <label>
+            <input type="radio" name="payment-method" value="card" />
+            <span><strong>Credit or Debit Card</strong><small>Pay securely with your card</small></span>
+          </label>
+        </div>
+        <div id="upi-details" class="upi-details" hidden>
+          <p class="demo-payment-note">Demo payment only — no money will be transferred.</p>
+          <label>UPI ID<input id="upi-id" type="text" placeholder="name@bank" autocomplete="off" /></label>
+          <label>Account holder name<input id="upi-name" type="text" placeholder="Name on the UPI account" autocomplete="name" /></label>
+        </div>
+        <div id="card-details" class="card-details" hidden>
+          <p class="demo-payment-note">Demo payment only — no money will be transferred.</p>
+          <label>Card holder name<input id="card-holder" type="text" placeholder="Name on the card" autocomplete="cc-name" /></label>
+          <label>Card number<input id="card-number" type="text" inputmode="numeric" maxlength="19" placeholder="1234 5678 9012 3456" autocomplete="cc-number" /></label>
+          <div class="card-details-row">
+            <label>Expiry<input id="card-expiry" type="text" inputmode="numeric" maxlength="5" placeholder="MM/YY" autocomplete="cc-exp" /></label>
+            <label>CVV<input id="card-cvv" type="password" inputmode="numeric" maxlength="4" placeholder="CVV" autocomplete="cc-csc" /></label>
+          </div>
+        </div>
+        <p id="payment-error" class="error" role="alert"></p>
+        <div class="preview-actions">
+          <button id="cancel-payment" type="button">Back</button>
+          <button id="place-order" type="submit">Place Order</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="order-confirmed-dialog" class="order-confirmed-dialog">
+      <div class="order-confirmed-content">
+        <div class="order-confirmed-icon" aria-hidden="true">✓</div>
+        <h2>Order confirmed!</h2>
+        <p>Your order has been placed successfully.</p>
+        <p id="order-confirmed-id" class="order-confirmed-id"></p>
+        <button id="order-confirmed-close" type="button">Done</button>
+      </div>
+    </dialog>
+    <script src="/app.js"></script>
+  </body>
+</html>
