@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "node --env-file-if-exists=.env --import tsx --watch src/server.ts",
     "build": "tsc",
-    "start": "node dist/src/server.js",
-    "eval": "tsx scripts/eval.ts",
-    "mcp-smoke": "tsx scripts/mcp-smoke.ts"
+    "start": "node --env-file-if-exists=.env dist/src/server.js",
+    "eval": "node --env-file-if-exists=.env --import tsx scripts/eval.ts",
+    "mcp-smoke": "node --env-file-if-exists=.env --import tsx scripts/mcp-smoke.ts"
   },
   "dependencies": {
     "@google/genai": "^2.32.0",

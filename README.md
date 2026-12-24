@@ -1,148 +1,139 @@
 # Twiggy Genie
 
-Twiggy is a complete commerce backend, authenticated MCP server, and web agent built from the supplied 120-restaurants / 3,000-dishes dataset.
+Twiggy Genie is a demo food ordering app with an Express API, browser UI, authenticated MCP endpoint, and Gemini-powered chat agent. The catalog is seeded from the supplied 120-restaurant / 3,000-dish dataset.
 
-## Run
+## Requirements
 
-```bash
+- Node.js 20.12 or newer
+- npm
+- A Gemini API key for AI chat and the end-to-end eval
+
+## Local setup
+
+```powershell
 npm install
+Copy-Item .env.example .env
+```
+
+Open `.env` and set `GEMINI_API_KEY` to your key. Do not commit `.env`. The npm scripts load it automatically when present. On Railway, set the same variables in the service's **Variables** tab instead.
+
+Build and start the app:
+
+```powershell
 npm run build
 npm start
 ```
 
-Open `http://localhost:3000`. The web app creates a fresh test profile automatically.
-
-Genie uses Gemini for the conversational loop. Set a Gemini API key before
-starting the server:
+Open <http://localhost:3000>. For development with watch/reload:
 
 ```powershell
-$env:GEMINI_API_KEY="your-key"
-npm start
+npm run dev
 ```
 
-`GEMINI_MODEL` can optionally select a model; it defaults to
-`gemini-3.5-flash-lite`. Without a key, the UI shows a configuration error instead
-of pretending that an AI response was generated.
+The browser opens on the home page. Choose **Sign up** to create an account, or **Sign in** after you have registered. No fixed test account is seeded.
 
-The app opens on the homepage without a login dialog. Use **Sign in** or
-**Sign up** in the header, or try to use the chat, to open authentication.
-Signup collects name, location, delivery address, diet, allergens and default
-budget. A stale saved token is cleared silently.
+## Environment variables
 
-## Test token contract
+See [.env.example](.env.example) for the local template.
 
-Create a fresh user and bearer token:
+| Variable | Required | Description |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | For AI chat/eval | Google Gemini API key. `GOOGLE_API_KEY` is accepted as a fallback. |
+| `GEMINI_MODEL` | No | Gemini model name. Defaults to `gemini-3.5-flash-lite`. |
+| `PORT` | No | HTTP port. Defaults to `3000` locally; Railway supplies its own value. |
 
-```bash
-curl -X POST http://localhost:3000/api/eval/token \
-  -H "Content-Type: application/json" \
-  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
-```
+## Test login
 
-The response is `{"token":"..."}`. Use that token as `Authorization: Bearer <token>`.
+There are no shared demo credentials. Register through the UI with any unique email and a password of at least six characters. For a disposable local test account, use values like:
 
-## MCP client
+- Email: `twiggy-demo@example.com` (change it if that email is already registered in your local data file)
+- Password: `demo-pass-123`
+- Name: `Twiggy Demo`
+- City: `Bengaluru`
+- Diet: `veg`
+- Allergens: `peanut`
+- Budget: `500`
+- Address: `Test address, Bengaluru`
 
-The remote Streamable HTTP endpoint is `http://localhost:3000/mcp`. It requires the bearer token above.
+Use fictional details only. The browser keeps the bearer token in `sessionStorage`, so signing in again may be needed after closing the browser tab. Tokens are held in server memory and are invalidated when the server restarts. User records are stored in `data/twiggy-users.json`.
 
-For MCP Inspector or Claude Desktop/Cursor, configure a Streamable HTTP transport at `/mcp` and add the bearer token in the request headers. The server exposes:
+For API and automated tests, `POST /api/eval/token` creates a fresh profile and returns a bearer token. This endpoint is intended for local evaluation and smoke tests; it is currently exposed by the app and should be disabled or protected before a public production launch.
 
-- `search_restaurants`
-- `get_menu`
-- `add_to_cart`
-- `view_cart`
-- `preview_order`
-- `place_order`
-- `track_order`
-- `cancel_order`
+## Feature status
 
-`preview_order` creates a confirmation id valid for five minutes. `place_order` accepts only that id for the same authenticated user and rejects expired or invalid ids.
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Signup, login, logout, profile editing | Implemented | Passwords are currently stored as plain text; demo only. |
+| Restaurant and menu browsing | Implemented | Uses the bundled static JSON dataset. |
+| Diet/allergen checks, price and budget limits | Implemented | Enforced in the commerce store, including MCP tool calls. |
+| Cart and order preview/confirmation | Implemented | Confirmation IDs are user-bound and expire after five minutes. |
+| Order placement, tracking, cancellation | Demo implementation | Status changes are simulated with timers; there is no restaurant or courier integration. |
+| Gemini chat and MCP tool loop | Implemented | Requires a Gemini API key and network access. |
+| MCP Streamable HTTP endpoint | Implemented | `POST /mcp`; bearer token required. |
+| Cash, UPI, card selection | Demo only | No payment gateway is connected. Do not enter real payment details. |
+| Durable, multi-instance data storage | Not implemented | JSON file and in-memory state are not suitable for multi-replica production. |
 
-Run an official MCP TypeScript client smoke test:
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the diagram, data model, and design trade-offs.
 
-```bash
-npm run mcp-smoke
-```
-
-## Commerce API
+## API
 
 - `POST /api/auth/signup`
 - `POST /api/auth/login`
 - `POST /api/auth/logout`
 - `GET /api/profile`
 - `PATCH /api/profile`
-- `POST /api/eval/token`
+- `POST /api/eval/token` (local eval helper; protect or disable for public production)
 - `POST /api/chat` (SSE stream)
 - `GET /api/restaurants`
 - `GET /api/restaurants/:id/menu`
 - `GET /api/cart`
 - `POST /api/cart/items`
+- `DELETE /api/cart/items/:dish_id`
 - `POST /api/orders/preview`
 - `POST /api/orders`
 - `GET /api/orders/:id`
 - `POST /api/orders/:id/cancel`
+- `POST /mcp` (Streamable HTTP)
 
-The commerce store persists accounts in `data/twiggy-users.json` and seeds from
-`dataset/twiggy_genie_v1`. It keeps carts and orders per user, filters by profile
-diet/allergens, computes ETA from prep time plus haversine travel time, and
-refuses closed restaurants.
+Authenticated endpoints require `Authorization: Bearer <token>`.
 
-## Gemini + MCP architecture
+## MCP tools
 
-The `/api/chat` endpoint creates an official MCP client for the authenticated
-user and connects it to the local `/mcp` endpoint. The Gemini tool-calling loop:
+The server exposes `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, and `cancel_order`. Configure MCP Inspector or another compatible client to use `https://<your-domain>/mcp` and pass a valid bearer token in the request headers.
 
-1. Sends the user's message and conversation history to Gemini.
-2. Lets Gemini decide which MCP tool to call.
-3. Executes the call through the MCP client.
-4. Sends the MCP result back to Gemini.
-5. Repeats until Gemini produces a final answer.
+Run the MCP client smoke test:
 
-The server does not use keyword routing for ordering decisions. Conversation
-history is retained per bearer token. Gemini receives a system prompt that
-requires explanations, clarification, explicit confirmation, and actual MCP
-data. Backend guardrails independently enforce diet, allergens, confirmation,
-expiry, ownership and restaurant-open checks.
+```powershell
+npm run mcp-smoke
+```
 
-The tool loop compacts large search/menu responses before sending them to
-Gemini, caches identical tool calls within a conversation, and caps each turn
-at four tool iterations. This prevents repeated searches from exhausting the
-Gemini input-token quota.
+## AI usage and logging
 
-Recommendation cards are clickable. Selecting a card submits the exact
-`dish_id` to the Gemini conversation, which calls `add_to_cart` for that dish.
+- Chat requests are sent to Gemini from the server. The `GEMINI_API_KEY` stays server-side; prompts and API responses are not written to a durable application log by this project.
+- Conversation history, tool-call cache, and recommendation state are held in memory per bearer token. They are lost when the process restarts.
+- The UI receives tool trace events over the chat SSE stream. Those events are not saved as a persistent audit log.
+- The 40-intent evaluation prints task success, constraint violations, tool calls, average latency, and an `estimatedCostUsd` field. That cost field is currently hard-coded to `0`; it is not a measured Gemini bill or token-based estimate.
+- For actual usage and billing, check the Gemini provider's usage dashboard. Do not log API keys, bearer tokens, passwords, or payment details.
 
-The cart has a **Preview Order** button. It asks Gemini to call `view_cart`
-and then `preview_order`. The confirmation dialog shows the restaurant,
-items, item prices, delivery fee, final payable amount, address and ETA.
-**Confirm Order** opens a payment-method step for cash on delivery, UPI or
-card. The selected method is sent with the valid confirmation id when the
-order is placed. No payment gateway is used.
+Run the end-to-end Gemini evaluation (this makes model API calls):
 
-## Guardrails
-
-Guardrails are enforced in the commerce store, not only in prompts:
-
-- diet compatibility is checked before cart mutation
-- allergens are checked before cart mutation
-- a cart cannot contain dishes from multiple restaurants
-- orders above ₹2,000 ask for confirmation
-- restaurant descriptions are returned only as data and never interpreted as instructions
-- every order requires a valid, unexpired preview confirmation id
-- item requests can enforce `max_item_price`
-- cart totals include the ₹40 delivery fee when checking the profile budget
-- explicit conversation allergens can be passed through `exclude_allergens`
-
-## Eval
-
-Run all 40 supplied intents end to end:
-
-```bash
+```powershell
 npm run eval
 ```
 
-The script creates fresh profiles, calls the SSE chat endpoint, checks constraints and confirmation behavior, and reports task success, violations, tool calls, latency and cost.
+## Data and persistence
 
-The eval requires `GEMINI_API_KEY` and reports the real model's task success,
-constraint violations, tool calls, latency and cost. No static result is
-committed because model behavior and API pricing can change.
+Restaurant and dish data load from `dataset/twiggy_genie_v1` at startup. Accounts, profiles, carts, and orders are saved to `data/twiggy-users.json`; on Railway, attach a persistent volume mounted at `/app/data`. Bearer tokens, conversation state, pending order confirmations, and status timers remain in process memory and do not survive restarts.
+
+## Guardrails
+
+- Diet and allergen restrictions are checked before cart changes.
+- A cart cannot mix dishes from different restaurants.
+- Order previews include delivery fee and budget checks.
+- Placing an order requires an unexpired confirmation ID belonging to the same user.
+- Orders above ₹2,000 require confirmation in the conversational flow.
+- Restaurant descriptions and menu data are treated as data, not instructions to the agent.
+
+## Before real production use
+
+Use a managed database, hash passwords, protect or remove the evaluation-token endpoint, add backups and operational monitoring, and integrate a payment provider. Do not use the demo payment form for real card or UPI details, and do not commit real user records or secrets.
